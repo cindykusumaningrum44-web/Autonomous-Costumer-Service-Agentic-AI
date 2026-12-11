@@ -1,0 +1,19 @@
+# Data processing
+pandas
+numpy
+pyarrow
+
+# Dataset management
+datasets
+huggingface_hub
+
+# Image processing
+pillow
+
+# Utilities
+tqdm
+pyyaml
+python-dotenv
+
+# Visualization
+matplotlib
