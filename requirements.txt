@@ -1,0 +1,40 @@
+# Wheel PyTorch CPU-only: Streamlit Cloud tidak punya GPU, dan wheel CUDA
+# berukuran ~2 GB sehingga sering gagal deploy.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# --- UI deployment (entry point: streamlit_app.py) ---
+streamlit>=1.65
+
+# --- Orchestration & LLM ---
+groq>=1.7
+langgraph>=1.2
+langchain-core>=1.7
+langchain-huggingface>=1.2
+langchain-chroma>=1.1
+langchain-community>=0.4
+httpx>=0.27
+pydantic>=2
+
+# --- Retrieval (embedding model) ---
+sentence-transformers>=6.3
+torch
+
+# --- REST API opsional (app/main.py) ---
+fastapi>=0.162
+uvicorn>=0.54
+
+# --- Data & utilitas ---
+pandas
+numpy
+pyarrow
+pillow
+python-dotenv
+pyyaml
+tqdm
+
+# --- Dataset tooling (scripts/ & notebooks/) ---
+datasets
+huggingface_hub
+
+# --- Visualisasi ---
+matplotlib

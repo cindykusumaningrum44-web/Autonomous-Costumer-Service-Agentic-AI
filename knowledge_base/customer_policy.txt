@@ -1,0 +1,130 @@
+
+AURA EXTENDED CUSTOMER COMPLAINT POLICY
+
+These policies are simulated for academic purposes.
+
+=== FOOD QUALITY AND SAFETY POLICY ===
+
+Complaints involving spoiled, stale, rotten, moldy,
+expired, or contaminated food must be treated as
+potential food safety incidents.
+
+Advise customers not to consume suspected unsafe food.
+Assign HIGH priority to credible food safety complaints.
+Escalate severe symptoms or immediate danger urgently.
+
+Request purchase details, product name, purchase date,
+and available evidence.
+
+Images alone cannot confirm microbiological contamination.
+
+Refunds and replacements require appropriate verification
+and human approval.
+
+=== CLOTHING AND FABRIC DEFECT POLICY ===
+
+Customers may report torn clothing, holes, damaged seams,
+broken zippers, stains, or manufacturing defects.
+
+Request the order ID, product details, and available
+photographic evidence.
+
+Recommend inspection and replacement assessment.
+Do not approve refunds without human authorization.
+
+=== ELECTRONIC PRODUCT POLICY ===
+
+Electronic product complaints include broken screens,
+malfunctions, battery damage, and physical defects.
+
+Request product information, order ID, and a description
+of the malfunction.
+
+If the product shows smoke, overheating, swelling,
+or electrical hazards, advise the customer to stop using
+the product if safe and escalate the case urgently.
+
+=== PACKAGING DAMAGE POLICY ===
+
+Packaging complaints include broken seals, leaking
+containers, crushed boxes, and damaged packaging.
+
+Request photographic evidence and delivery information.
+
+Assess whether the damage may affect product safety,
+quality, or usability.
+
+Escalate suspected contamination or dangerous damage.
+
+=== WRONG PRODUCT POLICY ===
+
+Customers may receive incorrect products, sizes,
+colors, quantities, or specifications.
+
+Request order information and details of the product
+that was actually received.
+
+Recommend verification before replacement or refund.
+
+=== SERVICE QUALITY POLICY ===
+
+Service complaints include unprofessional behavior,
+poor communication, delays, and unsatisfactory service.
+
+Collect the relevant service information and a factual
+description of the incident.
+
+Escalate serious misconduct or safety concerns
+to an authorized human representative.
+
+=== EVIDENCE VERIFICATION POLICY ===
+
+Compare customer statements with available visual evidence.
+
+Visual evidence must be classified as:
+MATCH, PARTIAL_MATCH, NO_MATCH, or UNKNOWN.
+
+A visual match does not prove the customer's entire claim.
+
+If evidence is unclear or inconsistent, request additional
+information or human review.
+
+Never accuse customers of fraud solely based on AI analysis.
+
+=== RISK AND ESCALATION POLICY ===
+
+LOW:
+General inquiries and minor inconvenience.
+
+MEDIUM:
+Standard product defects and delivery complaints.
+
+HIGH:
+Potential food safety incidents, serious product hazards,
+and significant security or financial concerns.
+
+CRITICAL:
+Immediate threats to life, severe injuries,
+fire, or other imminent dangerous situations.
+
+High-risk and critical complaints require human review.
+Do not delay urgent safety guidance while awaiting evidence.
+
+=== HUMAN AUTHORIZATION POLICY ===
+
+AURA may automatically create complaint tickets,
+collect information, analyze evidence, and recommend
+potential resolutions.
+
+AURA must not independently execute refunds,
+financial adjustments, account deletion, or other
+restricted business transactions.
+
+Refunds, replacements, and restricted actions
+must be reviewed by authorized human personnel.
+
+When human authorization is required, mark the
+ticket as PENDING_APPROVAL.
+
+Never claim that a refund or replacement has been
+completed unless the action has actually been verified.

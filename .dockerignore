@@ -1,0 +1,34 @@
+# Jangan pernah ikut ke image publik.
+.env
+.streamlit/secrets.toml
+
+# Python / venv
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Git & tooling
+.git/
+.gitattributes
+.github/
+
+# Besar & tidak dipakai app Streamlit
+datasets/
+notebooks/
+reports/
+shots/
+logs/
+
+# UI lama berbasis FastAPI (butuh app/main.py hidup), tidak dipakai
+# oleh streamlit_app.py di root.
+frontend/
+
+# Database tiket lokal: dibuat ulang oleh init_db()
+database/aura_tickets.db
+
+# Catatan: database/chroma_db SENGAJA TIDAK diabaikan.
+# Ikut di-copy supaya Policy & Resolution Agent tidak perlu membangun
+# ulang vector store (dan mengunduh model embedding) saat Space boot.

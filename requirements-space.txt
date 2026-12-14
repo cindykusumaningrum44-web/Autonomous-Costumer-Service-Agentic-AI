@@ -1,0 +1,33 @@
+# Dependency untuk build Docker / Hugging Face Spaces.
+#
+# Versi ringkas dari requirements.txt: paket yang hanya dipakai oleh
+# scripts/ dan notebooks/ (datasets, matplotlib, pyarrow, tqdm, pandas)
+# tidak ikut supaya image lebih kecil dan build Space lebih cepat.
+# requirements.txt tetap dipakai apa adanya untuk development lokal.
+
+# Wheel PyTorch CPU-only: Space CPU tidak punya GPU, dan wheel CUDA
+# berukuran ~2 GB sehingga build lambat / sering gagal.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# --- UI ---
+streamlit>=1.65
+
+# --- Orchestration & LLM ---
+groq>=1.7
+langgraph>=1.2
+langchain-core>=1.7
+langchain-huggingface>=1.2
+langchain-chroma>=1.1
+langchain-community>=0.4
+httpx>=0.27
+pydantic>=2
+
+# --- Retrieval (embedding model) ---
+sentence-transformers>=6.3
+torch
+
+# --- Utilitas ---
+numpy
+pillow
+python-dotenv
+pyyaml

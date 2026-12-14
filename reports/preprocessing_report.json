@@ -1,0 +1,25 @@
+{
+    "source": "Bitext Customer Support",
+    "source_split": "train",
+    "original_rows": 26872,
+    "processed_rows": 26872,
+    "removed_empty_records": 0,
+    "removed_exact_duplicates": 0,
+    "train_rows": 21497,
+    "validation_rows": 2687,
+    "test_rows": 2688,
+    "random_state": 42,
+    "category_distribution": {
+        "ACCOUNT": 5986,
+        "ORDER": 3988,
+        "REFUND": 2992,
+        "CONTACT": 1999,
+        "INVOICE": 1999,
+        "PAYMENT": 1998,
+        "FEEDBACK": 1997,
+        "DELIVERY": 1994,
+        "SHIPPING": 1970,
+        "SUBSCRIPTION": 999,
+        "CANCEL": 950
+    }
+}

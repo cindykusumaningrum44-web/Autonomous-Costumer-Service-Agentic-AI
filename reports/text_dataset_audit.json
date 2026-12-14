@@ -1,0 +1,20 @@
+{
+    "dataset_name": "Bitext Customer Support",
+    "total_rows": 26872,
+    "total_columns": 5,
+    "columns": [
+        "flags",
+        "instruction",
+        "category",
+        "intent",
+        "response"
+    ],
+    "missing_values": {
+        "flags": 0,
+        "instruction": 0,
+        "category": 0,
+        "intent": 0,
+        "response": 0
+    },
+    "duplicate_records": 0
+}

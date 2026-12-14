@@ -1,0 +1,21 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+logs/
+*.log
+.tmp_test/
+
+# Secrets Streamlit jangan pernah di-commit.
+.streamlit/secrets.toml
+shots/
+
+# Dataset mentah/hasil proses (37 MB) — hanya dipakai scripts/ & notebooks/.
+# Unduh ulang lewat: python -u -m scripts.download_text_dataset
+datasets/
+
+# Database tiket lokal; dibuat ulang otomatis oleh init_db().
+database/aura_tickets.db
+
+# Catatan: database/chroma_db SENGAJA di-commit (±550 KB) supaya
+# knowledge base tidak perlu dibangun ulang saat deploy.
