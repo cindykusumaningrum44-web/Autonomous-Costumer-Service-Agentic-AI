@@ -126,13 +126,34 @@ def visual_inspection_node(state: AURAState):
         flush=True
     )
 
-    result = visual_inspection_agent(
-        image_path=state["image_path"],
-        complaint=state["complaint"]
-    )
+    try:
+
+        result = visual_inspection_agent(
+            image_path=state["image_path"],
+            complaint=state["complaint"]
+        )
+
+    except Exception as error:
+
+        # Kegagalan gambar TIDAK boleh menggagalkan seluruh keluhan.
+        # Workflow lanjut sebagai analisis teks saja, dan alasannya
+        # disimpan supaya bisa ditampilkan ke pengguna.
+        message = f"{type(error).__name__}: {error}"
+
+        print(
+            "[WORKFLOW] Analisis gambar gagal, lanjut mode teks:",
+            message[:200],
+            flush=True
+        )
+
+        return {
+            "visual_inspection_result": None,
+            "visual_inspection_error": message
+        }
 
     return {
-        "visual_inspection_result": result
+        "visual_inspection_result": result,
+        "visual_inspection_error": None
     }
 
 
@@ -350,6 +371,12 @@ def final_response_node(state: AURAState):
         "image_inspected": fusion[
             "image_inspected"
         ],
+
+        # Terisi bila gambar diunggah tetapi analisisnya gagal;
+        # workflow tetap selesai memakai analisis teks.
+        "visual_inspection_error": state.get(
+            "visual_inspection_error"
+        ),
 
         "evidence_alignment": fusion[
             "evidence_alignment"

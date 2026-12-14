@@ -1,6 +1,7 @@
 
 import os
 import json
+import time
 import base64
 import mimetypes
 
@@ -85,31 +86,93 @@ Rules:
 - Use LOW, MEDIUM, or HIGH for inspection_confidence.
 """
 
-    response = get_client().chat.completions.create(
-        model=VISION_MODEL,
-        messages=[
-            {
-                "role": "user",
-                "content": [
+    # Model vision punya rate limit sendiri dan lebih sering gagal
+    # daripada model teks (429 / timeout / output kosong), jadi dicoba
+    # dua kali sebelum menyerah.
+    last_error = None
+
+    for attempt in range(2):
+
+        print(
+            f"[VISION] Analisis gambar - percobaan {attempt + 1}/2",
+            flush=True
+        )
+
+        try:
+
+            response = get_client().chat.completions.create(
+                model=VISION_MODEL,
+                messages=[
                     {
-                        "type": "text",
-                        "text": prompt
-                    },
-                    {
-                        "type": "image_url",
-                        "image_url": {
-                            "url": image_url
-                        }
+                        "role": "user",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": prompt
+                            },
+                            {
+                                "type": "image_url",
+                                "image_url": {
+                                    "url": image_url
+                                }
+                            }
+                        ]
                     }
-                ]
-            }
-        ],
-        response_format={"type": "json_object"},
-        max_completion_tokens=1024
-    )
+                ],
+                response_format={"type": "json_object"},
+                max_completion_tokens=1024
+            )
 
-    result = json.loads(
-        response.choices[0].message.content
-    )
+        except Exception as error:
 
-    return result
+            last_error = error
+
+            print(
+                "[VISION] Permintaan gagal:",
+                type(error).__name__,
+                str(error)[:200],
+                flush=True
+            )
+
+            if attempt == 0:
+
+                time.sleep(2)
+
+                continue
+
+            break
+
+        content = response.choices[0].message.content or ""
+
+        print(
+            "[VISION] Panjang respons:",
+            len(content),
+            flush=True
+        )
+
+        if not content.strip():
+
+            last_error = ValueError("Respons vision kosong.")
+
+            continue
+
+        try:
+
+            result = json.loads(content)
+
+            if not isinstance(result, dict):
+
+                raise ValueError("Respons vision bukan objek JSON.")
+
+            return result
+
+        except ValueError as error:
+
+            last_error = error
+
+            continue
+
+    raise ValueError(
+        "Analisis gambar gagal setelah 2 percobaan: "
+        f"{type(last_error).__name__}: {last_error}"
+    )

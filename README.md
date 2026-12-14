@@ -45,12 +45,19 @@ Buka http://localhost:8501. Konfigurasi Streamlit ada di `.streamlit/config.toml
 ## 2. Jalankan lokal (REST API, opsional)
 
 ```bash
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8001 --reload
 ```
 
-- Swagger: http://127.0.0.1:8000/docs
+- Swagger / **UI dokumentasi API**: http://127.0.0.1:8001/docs
+- Skema OpenAPI mentah: http://127.0.0.1:8001/openapi.json
+- Health check: http://127.0.0.1:8001/health
 - Header admin: `X-Admin-Key: <AURA_ADMIN_KEY>`
 - Smoke test end-to-end: `python -u -m scripts.test_api`
+
+> **Port wajib sama dengan `AURA_API_URL` di `.env`.**
+> `frontend/streamlit_app.py` (UI berbasis REST) membaca `AURA_API_URL`,
+> jadi kalau uvicorn jalan di port berbeda, UI frontend akan gagal konek.
+> Cek nilainya dengan `grep AURA_API_URL .env`.
 
 ## 3. Konfigurasi kredensial
 

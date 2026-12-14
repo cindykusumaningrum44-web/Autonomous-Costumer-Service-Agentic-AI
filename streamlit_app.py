@@ -137,6 +137,15 @@ def render_result(result):
             icon=":material/gavel:"
         )
 
+    if final.get("visual_inspection_error"):
+
+        st.warning(
+            "Gambar berhasil diunggah, tetapi analisisnya gagal. "
+            "Keluhan tetap diproses memakai analisis teks saja. "
+            f"Penyebab: {final['visual_inspection_error']}",
+            icon=":material/image_not_supported:"
+        )
+
     st.subheader("Respons untuk pelanggan")
 
     with st.container(border=True):
