@@ -1,0 +1,98 @@
+
+import os
+import json
+import base64
+import mimetypes
+
+from groq import Groq
+from config.settings import GROQ_API_KEY, VISION_MODEL
+
+
+client = Groq(api_key=GROQ_API_KEY)
+
+
+def visual_inspection_agent(image_path, complaint):
+    """
+    Menganalisis gambar pelanggan berdasarkan keluhan
+    menggunakan model vision dari Groq.
+    """
+
+    if not os.path.isfile(image_path):
+        raise FileNotFoundError(
+            f"Gambar tidak ditemukan: {image_path}"
+        )
+
+    mime_type, _ = mimetypes.guess_type(image_path)
+
+    if not mime_type or not mime_type.startswith("image/"):
+        raise ValueError("File yang diberikan bukan gambar.")
+
+    with open(image_path, "rb") as image_file:
+        image_data = base64.b64encode(
+            image_file.read()
+        ).decode("utf-8")
+
+    image_url = f"data:{mime_type};base64,{image_data}"
+
+    prompt = f"""
+You are the Visual Inspection Agent of AURA,
+an autonomous customer complaint resolution system.
+
+Analyze the attached customer image in relation
+to the customer's complaint.
+
+Customer complaint:
+{complaint}
+
+Return ONLY valid JSON with these fields:
+
+{{
+    "visible_objects": [],
+    "visible_damage": [],
+    "visual_evidence": [],
+    "image_quality": "GOOD",
+    "issue_match": "MATCH",
+    "additional_observations": [],
+    "inspection_confidence": "MEDIUM"
+}}
+
+Rules:
+- Describe only what is visibly observable.
+- Do not invent damage or product details.
+- Do not assume the cause of the damage.
+- If damage cannot be identified, state that clearly.
+- Do not promise refunds or replacements.
+- Use MATCH, PARTIAL_MATCH, or NO_MATCH
+  for issue_match.
+- Use GOOD, FAIR, or POOR for image_quality.
+- Use LOW, MEDIUM, or HIGH for inspection_confidence.
+"""
+
+    response = client.chat.completions.create(
+        model=VISION_MODEL,
+        messages=[
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": prompt
+                    },
+                    {
+                        "type": "image_url",
+                        "image_url": {
+                            "url": image_url
+                        }
+                    }
+                ]
+            }
+        ],
+        response_format={"type": "json_object"},
+        max_completion_tokens=1024
+    )
+
+    result = json.loads(
+        response.choices[0].message.content
+    )
+
+    return result
