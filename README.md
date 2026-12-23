@@ -6,6 +6,7 @@ colorTo: indigo
 sdk: docker
 app_port: 8501
 pinned: false
+url : https://autonomous-costumer-service-agentic-ai-gkjspa6xpug5fvmckknkxm.streamlit.app/
 ---
 
 # AURA
