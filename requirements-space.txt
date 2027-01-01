@@ -26,6 +26,9 @@ pydantic>=2
 sentence-transformers>=6.3
 torch
 
+# --- Database ---
+psycopg[binary]>=3.2
+
 # --- Utilitas ---
 numpy
 pillow

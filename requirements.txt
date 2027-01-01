@@ -38,3 +38,6 @@ huggingface_hub
 
 # --- Visualisasi ---
 matplotlib
+
+# --- Driver ---
+psycopg[binary]>=3.2

@@ -52,12 +52,13 @@ def review_ticket(
 
     try:
 
-        connection.execute("BEGIN IMMEDIATE")
-
+        # PostgreSQL: transaksi mulai otomatis; FOR UPDATE mengunci baris
+        # sampai commit/rollback (setara BEGIN IMMEDIATE di SQLite).
         ticket = connection.execute("""
             SELECT *
             FROM tickets
-            WHERE ticket_id = ?
+            WHERE ticket_id = %s
+            FOR UPDATE
         """, (ticket_id,)).fetchone()
 
         if not ticket:
@@ -72,9 +73,9 @@ def review_ticket(
 
         connection.execute("""
             UPDATE tickets
-            SET ticket_status = ?,
+            SET ticket_status = %s,
                 updated_at = CURRENT_TIMESTAMP
-            WHERE ticket_id = ?
+            WHERE ticket_id = %s
         """, (
             decision,
             ticket_id
@@ -87,7 +88,7 @@ def review_ticket(
                 reviewed_by,
                 review_notes
             )
-            VALUES (?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s)
         """, (
             ticket_id,
             decision,
@@ -127,7 +128,7 @@ def get_approval_history(ticket_id):
         rows = connection.execute("""
             SELECT *
             FROM approval_history
-            WHERE ticket_id = ?
+            WHERE ticket_id = %s
             ORDER BY id DESC
         """, (ticket_id,)).fetchall()
 
