@@ -199,3 +199,57 @@ GRANT CREATE ON DATABASE postgres TO aura_app;   -- dipakai isolasi schema test
 
 Tabel dibuat otomatis oleh `init_db()` dari `database/schema.sql` saat aplikasi
 pertama kali menyentuh database. Verifikasi koneksi: `python -u -m scripts.check_db`.
+
+### Siklus tiket
+
+AURA membedakan tiga hal yang sering dianggap sama:
+
+| Tahap | Disimpan di | Arti |
+|---|---|---|
+| Rekomendasi | `tickets.resolution_recommendation` | usulan agen |
+| Disetujui | `approval_history` | manusia mengizinkan |
+| Dikerjakan | `business_actions` (status `EXECUTED`) | tindakan benar-benar terjadi |
+
+Tiket hanya boleh `RESOLVED` kalau sudah ada `business_actions` berstatus
+`EXECUTED`. AURA tidak terhubung ke payment gateway; operator yang menandai
+tindakan selesai lewat UI.
+
+## 8. Evaluasi kualitas
+
+30 kasus buatan berlabel (`datasets/evaluation/eval_cases.json`) dan 33 kasus
+dari dataset keluhan Bitext (`eval_cases_bitext.json`, lihat
+`scripts/build_eval_cases.py`).
+
+```bash
+python -m scripts.evaluate_quality --limit 5         # coba cepat
+python -m scripts.evaluate_quality --resume          # lanjutkan yang belum
+python -m scripts.evaluate_quality --cases datasets/evaluation/eval_cases_bitext.json
+```
+
+Evaluator membuat schema Postgres sementara lalu men-drop-nya, jadi tabel asli
+tidak kemasukan tiket uji. Hasil ditulis ke `reports/eval_report.json` dan
+`reports/eval_report.md`.
+
+**Baseline** (model `openai/gpt-oss-20b`, 30 kasus): akurasi kategori 70,4%,
+ketepatan gate persetujuan 70,6%, kasus mendesak terdeteksi 50%, latensi
+rata-rata 19,9 s. Kuota Groq gratis 100 request/hari, sedangkan satu kasus
+memakai ~3 request, jadi evaluasi dicicil dengan `--resume`.
+
+## 9. Keterbatasan yang diketahui
+
+- **Kategori tumpang tindih.** Dataset sumber membedakan SHIPPING (ubah alamat,
+pelacakan) dan DELIVERY (metode pengiriman) dengan tipis; 6 dari 27 kasus
+tertukar di situ.
+- **Gate persetujuan hampir selalu `true`.** `decision_validator` memaksa
+`human_review = True` untuk prioritas HIGH/CRITICAL, sehingga tiket biasa pun
+masuk antrean review. Konsekuensinya metrik gate belum banyak membedakan.
+- **`escalation_reason` bukan sinyal eskalasi.** Field itu ikut terisi setiap
+kali butuh otorisasi manusia. Karena itu eskalasi diukur dari naiknya prioritas
+ke HIGH/CRITICAL.
+- **Model bisa mengembalikan JSON tidak lengkap.** Ditangani dengan nilai
+konservatif (`tools/result_fallback.py`): tiket otomatis minta peninjauan
+manusia, bukan ditebak.
+- **Belum ada autentikasi per pengguna.** Halaman review memakai satu kunci
+admin bersama (`AURA_ADMIN_KEY`), belum ada akun dan peran.
+- **Belum ada integrasi tindakan bisnis.** Refund/pengganti dicatat manual oleh
+operator.

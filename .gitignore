@@ -12,7 +12,11 @@ shots/
 
 # Dataset mentah/hasil proses (37 MB) — hanya dipakai scripts/ & notebooks/.
 # Unduh ulang lewat: python -u -m scripts.download_text_dataset
-datasets/
+# Pengecualian: kasus uji berlabel di datasets/evaluation/ ikut di-commit
+# karena kecil dan dibutuhkan untuk meniru hasil evaluasi.
+datasets/*
+!datasets/evaluation/
+!datasets/evaluation/*.json
 
 # Database tiket lokal; dibuat ulang otomatis oleh init_db().
 database/aura_tickets.db
