@@ -35,6 +35,14 @@ STATUS_LABELS = {
 }
 
 
+ACTION_STATUS_LABELS = {
+    "PENDING": "Belum dikerjakan",
+    "EXECUTED": "Sudah dikerjakan",
+    "FAILED": "Gagal dikerjakan",
+    "CANCELLED": "Dibatalkan"
+}
+
+
 def status_label(status):
     """Terjemahkan kode status jadi teks yang enak dibaca."""
 
@@ -60,8 +68,8 @@ def load_workflow():
     # Saat deploy, database/chroma_db bisa belum ada di repo.
     ensure_knowledge_base()
 
-    from orchestration.graph import run_aura
     from agents.response_agent import response_agent
+    from orchestration.graph import run_aura
 
     return run_aura, response_agent
 
@@ -69,14 +77,22 @@ def load_workflow():
 @st.cache_resource(show_spinner="Memuat modul back office...")
 def load_back_office():
 
-    from tools.ticket_tool import get_ticket, get_all_tickets
     from tools.approval_tool import get_pending_approvals, review_ticket
+    from tools.business_action_tool import (
+        execute_business_action,
+        get_business_actions,
+        mark_business_action_failed,
+    )
+    from tools.ticket_tool import get_all_tickets, get_ticket
 
     return {
         "get_ticket": get_ticket,
         "get_all_tickets": get_all_tickets,
         "get_pending_approvals": get_pending_approvals,
-        "review_ticket": review_ticket
+        "review_ticket": review_ticket,
+        "get_business_actions": get_business_actions,
+        "execute_business_action": execute_business_action,
+        "mark_business_action_failed": mark_business_action_failed
     }
 
 
@@ -399,6 +415,9 @@ with tab_review:
 
         pending = back_office["get_pending_approvals"]()
 
+        # Diisi di blok "ada tiket pending"; dipakai panel tindakan di bawah.
+        selected = None
+
         if not pending:
 
             st.success(
@@ -491,11 +510,152 @@ with tab_review:
                         icon=":material/error:"
                     )
 
+        # ---------- panel tindakan bisnis ----------
+
+        st.divider()
+
+        st.subheader("Tindakan bisnis")
+
+        st.caption(
+            "Persetujuan hanya izin. Tindakan nyata (refund, kirim ulang) "
+            "dikerjakan di sistem lain, lalu ditandai di sini. AURA tidak "
+            "terhubung ke payment gateway."
+        )
+
+        kandidat = [
+            item for item in back_office["get_all_tickets"]()
+            if item["ticket_status"] in (
+                "APPROVED", "IN_PROGRESS", "RESOLVED", "CLOSED"
+            )
+        ]
+
+        if not kandidat:
+
+            st.caption(
+                "Belum ada tiket yang sudah disetujui, jadi belum ada "
+                "tindakan untuk ditandai."
+            )
+
+            aksi_list = []
+
+        else:
+
+            opsi = [item["ticket_id"] for item in kandidat]
+
+            indeks_awal = opsi.index(selected) if selected in opsi else 0
+
+            selected = st.selectbox(
+                "Tiket",
+                options=opsi,
+                index=indeks_awal,
+                key="tiket_aksi"
+            )
+
+            aksi_list = back_office["get_business_actions"](selected)
+
+            if not aksi_list:
+
+                st.caption(
+                    "Tiket ini belum punya tindakan. Setujui tiket dulu "
+                    "supaya tindakan tercatat di sini."
+                )
+
+        for aksi in aksi_list:
+
+            st.markdown(
+                f"**{aksi['action_type']}** — "
+                f"{ACTION_STATUS_LABELS.get(aksi['action_status'], aksi['action_status'])}"
+            )
+
+            st.caption(aksi.get("action_detail") or "-")
+
+            if aksi["action_status"] != "PENDING":
+
+                st.caption(
+                    f"Oleh {aksi.get('executed_by') or '-'} "
+                    f"pada {aksi.get('executed_at') or '-'}"
+                )
+
+                continue
+
+            with st.form(f"aksi_form_{aksi['id']}"):
+
+                pelaksana = st.text_input(
+                    "Nama pelaksana",
+                    max_chars=100,
+                    key=f"aksi_pelaksana_{aksi['id']}"
+                )
+
+                catatan = st.text_area(
+                    "Catatan pelaksanaan",
+                    height=80,
+                    max_chars=1000,
+                    key=f"aksi_catatan_{aksi['id']}"
+                )
+
+                kolom_aksi = st.columns(2)
+
+                tombol_selesai = kolom_aksi[0].form_submit_button(
+                    "Tandai sudah dikerjakan",
+                    type="primary",
+                    icon=":material/check:"
+                )
+
+                tombol_gagal = kolom_aksi[1].form_submit_button(
+                    "Tandai gagal",
+                    icon=":material/block:"
+                )
+
+            if tombol_selesai or tombol_gagal:
+
+                try:
+
+                    if tombol_selesai:
+
+                        back_office["execute_business_action"](
+                            ticket_id=selected,
+                            action_id=aksi["id"],
+                            executed_by=pelaksana,
+                            execution_note=catatan
+                        )
+
+                        st.session_state["review_message"] = (
+                            f"Tindakan {selected} ditandai selesai. Tiket "
+                            "sekarang berstatus selesai dikerjakan."
+                        )
+
+                    else:
+
+                        back_office["mark_business_action_failed"](
+                            ticket_id=selected,
+                            action_id=aksi["id"],
+                            executed_by=pelaksana,
+                            execution_note=catatan
+                        )
+
+                        st.session_state["review_message"] = (
+                            f"Tindakan {selected} ditandai gagal. Tiket tetap "
+                            "belum selesai."
+                        )
+
+                    st.rerun()
+
+                except (ValueError, PermissionError) as error:
+
+                    st.error(str(error), icon=":material/error:")
+
+                except Exception as error:
+
+                    st.error(
+                        f"Gagal memperbarui tindakan: {error}",
+                        icon=":material/error:"
+                    )
+
         if st.session_state.get("review_message"):
 
             st.success(
                 st.session_state.pop("review_message"),
-                icon=":material/check_circle:"
+                icon=":material:check_circle:"
             )
 
 
