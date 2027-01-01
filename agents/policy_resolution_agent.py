@@ -7,6 +7,7 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 
 from tools.groq_client import generate_response
+from tools.result_fallback import hasil_konservatif, lengkapi_hasil
 
 
 # ==========================================
@@ -158,51 +159,16 @@ RULES:
 
         result = json.loads(match.group())
 
-        required_fields = [
-            "applicable_policy",
-            "policy_evidence",
-            "resolution_recommendation",
-            "recommendation_reason",
-            "required_information",
-            "human_authorization_required",
-            "escalation_reason",
-            "decision_confidence"
-        ]
-
-        for field in required_fields:
-            if field not in result:
-                raise ValueError(f"Missing field: {field}")
-
-        if not isinstance(result["applicable_policy"], list):
-            raise ValueError(
-                "applicable_policy must be a list."
-            )
-
-        if not isinstance(result["policy_evidence"], list):
-            raise ValueError(
-                "policy_evidence must be a list."
-            )
-
-        if not isinstance(result["required_information"], list):
-            raise ValueError(
-                "required_information must be a list."
-            )
-
-        if not isinstance(result["human_authorization_required"], bool):
-            raise ValueError(
-                "human_authorization_required must be boolean."
-            )
-
-        valid_confidence = ["LOW", "MEDIUM", "HIGH"]
-
-        if result["decision_confidence"] not in valid_confidence:
-            raise ValueError(
-                "Invalid decision_confidence."
-            )
-
-        return result
-
     except (json.JSONDecodeError, ValueError) as error:
-        raise ValueError(
-            f"Policy & Resolution Agent returned invalid output: {error}"
-        ) from error
+
+        # Dulu di sini fungsi melempar error sehingga SELURUH workflow mati.
+        # Sekarang: pakai hasil konservatif (minta peninjauan manusia).
+        print(
+            "[POLICY] Output model tidak bisa dipakai:",
+            error,
+            flush=True
+        )
+
+        return hasil_konservatif()
+
+    return lengkapi_hasil(result)
