@@ -130,8 +130,9 @@ keduanya.
 
 ### Catatan khusus HF Spaces
 
-- **Tiket SQLite hilang** setiap Space restart/redeploy (filesystem container
-  ephemeral). Sama seperti catatan Streamlit Cloud di bawah.
+- **Tiket disimpan di PostgreSQL (Supabase)**, jadi tetap ada setelah Space
+  restart/redeploy. Wajib mengisi secret `DATABASE_URL` di Space; tanpa itu
+  aplikasi akan menolak jalan (lihat bagian Database di bawah).
 - **`database/chroma_db` sengaja ikut ter-commit** (±550 KB) supaya Policy &
   Resolution Agent tidak perlu membangun ulang vector store saat boot. Kalau
   folder itu tidak ada, `knowledge_base_bootstrap.py` akan membuatnya otomatis
@@ -161,9 +162,11 @@ tapi butuh unduh model embedding ±90 MB pada request pertama.
   embedding `all-MiniLM-L6-v2` ±90 MB).
 - **PyTorch**: `requirements.txt` memakai index CPU-only. Jangan hapus baris
   `--extra-index-url` karena wheel CUDA (±2 GB) membuat build gagal.
-- **Database tiket**: SQLite (`database/aura_tickets.db`) di Streamlit Cloud
-  bersifat sementara — tiket hilang saat app reboot/redeploy. Untuk produksi
-  ganti ke database eksternal (Postgres/Supabase).
+- **Database tiket**: PostgreSQL di Supabase, alamatnya dari secret
+  `DATABASE_URL` (format `postgresql://<user>.<ref>:<password>@aws-N-<region>.pooler.supabase.com:5432/postgres?sslmode=require`). Karena
+  database di luar container, tiket tidak hilang saat reboot/redeploy.
+  Jangan tempel `DATABASE_URL` ke file yang ter-commit — pakai
+  `.streamlit/secrets.toml` (lokal) atau menu Secrets (deploy).
 - **Upload**: batas 5 MB, hanya JPG/PNG, divalidasi ulang dengan Pillow.
 
 ## 6. Script bantu
@@ -172,4 +175,27 @@ tapi butuh unduh model embedding ±90 MB pada request pertama.
 python -u -m scripts.build_knowledge_base   # bangun ulang ChromaDB
 python -u -m scripts.test_workflow          # uji graph end-to-end via terminal
 python -u -m scripts.test_api               # smoke test REST API
+python -u -m scripts.check_db               # cek koneksi DATABASE_URL
+python -u -m scripts.migrate_sqlite_to_postgres  # salin tiket SQLite lama
 ```
+
+## 7. Database (PostgreSQL / Supabase)
+
+Tiket dan riwayat approval disimpan di PostgreSQL. Konfigurasi hanya lewat
+env var / secret:
+
+| Nama | Wajib | Isi |
+|---|---|---|
+| `DATABASE_URL` | ya | connection string Postgres (pakai **Session pooler**, port 5432) |
+| `AURA_DB_SCHEMA` | tidak | schema khusus; dipakai test supaya tabel asli tidak tersentuh |
+
+Role database sengaja bukan `postgres` (least privilege). Di SQL Editor Supabase:
+
+```sql
+CREATE ROLE aura_app WITH LOGIN PASSWORD '<password-kuat>';
+GRANT USAGE, CREATE ON SCHEMA public TO aura_app;
+GRANT CREATE ON DATABASE postgres TO aura_app;   -- dipakai isolasi schema test
+```
+
+Tabel dibuat otomatis oleh `init_db()` dari `database/schema.sql` saat aplikasi
+pertama kali menyentuh database. Verifikasi koneksi: `python -u -m scripts.check_db`.
