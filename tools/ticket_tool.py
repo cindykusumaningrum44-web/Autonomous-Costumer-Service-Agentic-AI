@@ -52,7 +52,7 @@ def create_ticket(
                 human_authorization_required,
                 escalation_reason
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
         """, (
             ticket_id,
             complaint,
@@ -96,7 +96,7 @@ def get_ticket(ticket_id):
         ticket = connection.execute("""
             SELECT *
             FROM tickets
-            WHERE ticket_id = ?
+            WHERE ticket_id = %s
         """, (ticket_id,)).fetchone()
 
         return dict(ticket) if ticket else None
@@ -119,7 +119,7 @@ def get_all_tickets(status=None):
             rows = connection.execute("""
                 SELECT *
                 FROM tickets
-                WHERE ticket_status = ?
+                WHERE ticket_status = %s
                 ORDER BY created_at DESC, id DESC
             """, (status,)).fetchall()
 
@@ -167,13 +167,15 @@ def update_ticket_status(ticket_id, new_status):
 
     try:
 
-        connection.execute("BEGIN IMMEDIATE")
-
+        # PostgreSQL: transaksi mulai otomatis di statement pertama.
+        # FOR UPDATE mengunci baris sampai commit/rollback, setara dengan
+        # BEGIN IMMEDIATE milik SQLite.
         ticket = connection.execute("""
             SELECT ticket_status,
                    human_authorization_required
             FROM tickets
-            WHERE ticket_id = ?
+            WHERE ticket_id = %s
+            FOR UPDATE
         """, (ticket_id,)).fetchone()
 
         if not ticket:
@@ -204,7 +206,7 @@ def update_ticket_status(ticket_id, new_status):
             approval = connection.execute("""
                 SELECT decision
                 FROM approval_history
-                WHERE ticket_id = ?
+                WHERE ticket_id = %s
                 ORDER BY id DESC
                 LIMIT 1
             """, (ticket_id,)).fetchone()
@@ -226,9 +228,9 @@ def update_ticket_status(ticket_id, new_status):
 
         connection.execute("""
             UPDATE tickets
-            SET ticket_status = ?,
+            SET ticket_status = %s,
                 updated_at = CURRENT_TIMESTAMP
-            WHERE ticket_id = ?
+            WHERE ticket_id = %s
         """, (new_status, ticket_id))
 
         connection.commit()

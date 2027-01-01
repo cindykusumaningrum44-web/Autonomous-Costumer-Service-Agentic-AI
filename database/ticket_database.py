@@ -1,126 +1,95 @@
-import os
-import sqlite3
+"""Akses database AURA (PostgreSQL / Supabase).
+
+Semua modul lain hanya memanggil get_connection() dan init_db() dari sini,
+jadi mengganti backend database cukup mengubah satu file ini.
+
+Konfigurasi:
+- DATABASE_URL  : connection string Postgres (di .env atau st.secrets)
+- AURA_DB_SCHEMA: opsional, dipakai test supaya tidak menyentuh tabel asli
+"""
+
 from pathlib import Path
 
+import psycopg
+from psycopg.rows import dict_row
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+from config import settings
 
+SCHEMA_FILE = Path(__file__).resolve().parent / "schema.sql"
 
-def _resolve_database_path():
-
-    # Deployment (Streamlit Cloud / HF Spaces) bisa menunjuk ke volume
-    # persisten, misal AURA_DATABASE_PATH=/data/aura_tickets.db
-    configured = os.getenv("AURA_DATABASE_PATH", "").strip()
-
-    if configured:
-
-        return Path(configured).expanduser().resolve()
-
-    return BASE_DIR / "database" / "aura_tickets.db"
+# (url, schema) yang tabelnya sudah dipastikan ada di proses ini. Dulu
+# init_db() menjalankan DDL di setiap pemanggilan (setiap get_ticket /
+# get_all_tickets), padahal cukup sekali per proses per database.
+_initialized_key = None
 
 
-DATABASE_PATH = _resolve_database_path()
+def get_database_url():
+    """Connection string Postgres; error jelas kalau belum diisi."""
 
-# Path yang tabelnya sudah dipastikan ada di proses ini. Dulu init_db()
-# menjalankan DDL di setiap pemanggilan (setiap get_ticket/get_all_tickets),
-# padahal cukup sekali per proses per lokasi database.
-_initialized_path = None
-
-
-def get_connection():
-
-    connection = sqlite3.connect(
-        DATABASE_PATH,
-        timeout=30
+    return settings.require_setting(
+        "DATABASE_URL",
+        hint="Isi di .env (lokal) atau st.secrets (deploy).",
     )
 
-    connection.row_factory = sqlite3.Row
-    connection.execute("PRAGMA foreign_keys = ON")
 
-    return connection
+def _active_schema():
+    """Schema yang dipakai koneksi (kosong = default, yaitu public)."""
+
+    return settings.get_setting("AURA_DB_SCHEMA") or None
+
+
+def get_connection(schema=None):
+    """Buka koneksi baru. Baris hasil query berupa dict."""
+
+    options = {}
+
+    schema = schema or _active_schema()
+
+    if schema:
+
+        options["options"] = "-c search_path={}".format(schema)
+
+    return psycopg.connect(
+        get_database_url(),
+        row_factory=dict_row,
+        connect_timeout=15,
+        **options,
+    )
 
 
 def init_db(force=False):
     """Buat tabel dan indeks bila belum ada (idempotent, sekali per proses)."""
 
-    global _initialized_path
+    global _initialized_key
 
-    if not force and _initialized_path == str(DATABASE_PATH):
+    key = (get_database_url(), _active_schema() or "")
+
+    if not force and _initialized_key == key:
 
         return
 
-    DATABASE_PATH.parent.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    sql = SCHEMA_FILE.read_text(encoding="utf-8")
 
     connection = get_connection()
 
     try:
 
-        # Main complaint ticket table
-
-        connection.execute("""
-            CREATE TABLE IF NOT EXISTS tickets (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                ticket_id TEXT UNIQUE NOT NULL,
-                complaint TEXT NOT NULL,
-                complaint_category TEXT,
-                priority TEXT,
-                problem_summary TEXT,
-                resolution_recommendation TEXT,
-                ticket_status TEXT NOT NULL DEFAULT 'OPEN',
-                human_authorization_required INTEGER DEFAULT 0,
-                escalation_reason TEXT,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            )
-        """)
-
-        # Human approval history
-
-        connection.execute("""
-            CREATE TABLE IF NOT EXISTS approval_history (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                ticket_id TEXT NOT NULL,
-                decision TEXT NOT NULL
-                    CHECK(decision IN ('APPROVED', 'REJECTED')),
-                reviewed_by TEXT NOT NULL,
-                review_notes TEXT,
-                reviewed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
-                FOREIGN KEY (ticket_id)
-                    REFERENCES tickets(ticket_id)
-            )
-        """)
-
-        # Dipakai /admin/tickets (filter status + urutan terbaru) dan
-        # get_pending_approvals().
-        connection.execute("""
-            CREATE INDEX IF NOT EXISTS idx_tickets_status_created
-            ON tickets (ticket_status, created_at DESC)
-        """)
-
-        connection.execute("""
-            CREATE INDEX IF NOT EXISTS idx_approval_history_ticket
-            ON approval_history (ticket_id, id DESC)
-        """)
-
+        connection.execute(sql)
         connection.commit()
 
     finally:
 
         connection.close()
 
-    _initialized_path = str(DATABASE_PATH)
+    _initialized_key = key
 
 
 def reset_initialization_cache():
-    """Lupakan status inisialisasi (dipakai test yang mengganti DATABASE_PATH)."""
+    """Lupakan status inisialisasi (dipakai test yang mengganti schema)."""
 
-    global _initialized_path
+    global _initialized_key
 
-    _initialized_path = None
+    _initialized_key = None
 
 
 if __name__ == "__main__":
@@ -128,4 +97,3 @@ if __name__ == "__main__":
     init_db(force=True)
 
     print("AURA database initialized successfully.")
-    print("Database location:", DATABASE_PATH)
