@@ -1,6 +1,6 @@
 
-from agents.supervisor_agent import supervisor_agent
 from agents.complaint_analysis_agent import complaint_analysis_agent
+from agents.supervisor_agent import supervisor_agent
 
 print("=" * 60, flush=True)
 print("AURA - COMPLAINT ANALYSIS AGENT TEST", flush=True)

@@ -2,10 +2,9 @@
 import re
 from pathlib import Path
 
-from langchain_core.documents import Document
 from langchain_chroma import Chroma
+from langchain_core.documents import Document
 from langchain_huggingface import HuggingFaceEmbeddings
-
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 

@@ -4,3 +4,6 @@
 # no attribute '_str_cache' saat session start). Pin ke 8.x sampai Python
 # proyek ini naik versi.
 pytest>=8,<9
+
+# Lint; dipakai juga di CI (.github/workflows/ci.yml).
+ruff>=0.6,<1

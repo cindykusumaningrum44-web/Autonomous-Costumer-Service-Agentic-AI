@@ -1,0 +1,18 @@
+line-length = 100
+target-version = "py310"
+
+[lint]
+# E/W = pycodestyle, F = pyflakes, I = urutan import.
+# Aturan lain (mis. UP/BLE/N) sengaja belum dipakai supaya belum nyangkut.
+select = ["E", "W", "F", "I"]
+
+ignore = [
+    "E501",  # baris panjang: kode proyek ini memang dibungkus manual
+    "E402",  # import di dalam fungsi (lazy import) sering dipakai di sini
+]
+
+exclude = [
+    ".venv",
+    "notebooks",
+    "__pycache__",
+]

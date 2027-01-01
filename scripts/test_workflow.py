@@ -4,7 +4,6 @@ import traceback
 
 from orchestration.graph import run_aura
 
-
 print("=" * 60, flush=True)
 print("AURA - MULTI-AGENT WORKFLOW TEST", flush=True)
 print("=" * 60, flush=True)

@@ -1,15 +1,8 @@
 
 import uuid
 
-from database.ticket_database import (
-    get_connection,
-    init_db
-)
-
-from tools.policy_gates import (
-    requires_human_authorization,
-    ticket_status_for
-)
+from database.ticket_database import get_connection, init_db
+from tools.policy_gates import requires_human_authorization, ticket_status_for
 
 
 def create_ticket(

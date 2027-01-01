@@ -2,7 +2,6 @@
 from database.ticket_database import init_db
 from tools.ticket_tool import create_ticket, get_ticket
 
-
 print("=" * 60)
 print("AURA - TICKET MANAGEMENT TEST")
 print("=" * 60)

@@ -1,13 +1,6 @@
 
-from database.ticket_database import (
-    get_connection,
-    init_db
-)
-
-from tools.ticket_tool import (
-    get_ticket,
-    get_all_tickets
-)
+from database.ticket_database import get_connection, init_db
+from tools.ticket_tool import get_all_tickets, get_ticket
 
 
 def get_pending_approvals():

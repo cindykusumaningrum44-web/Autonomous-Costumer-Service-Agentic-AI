@@ -1,6 +1,7 @@
 
-from datasets import load_dataset
 from pathlib import Path
+
+from datasets import load_dataset
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = PROJECT_DIR / "datasets" / "raw" / "text"

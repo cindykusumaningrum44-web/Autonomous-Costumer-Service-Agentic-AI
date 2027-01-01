@@ -1,7 +1,6 @@
 
 from agents.action_agent import action_agent
 
-
 print("=" * 60)
 print("AURA - ACTION AGENT TEST")
 print("=" * 60)

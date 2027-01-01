@@ -1,12 +1,39 @@
 
 import json
-import httpx
+import time
 
-from groq import Groq
+import httpx
+from groq import Groq, RateLimitError
+
 from config.settings import GROQ_MODEL, require_setting
 
-
 _client = None
+
+# Jeda (detik) sebelum mengulang saat Groq membalas 429.
+RATE_LIMIT_DELAYS = (5, 15, 30)
+
+
+def _create_with_retry(client, params):
+    """Panggil API; kalau kena rate limit, tunggu lalu coba lagi."""
+
+    for index, delay in enumerate(RATE_LIMIT_DELAYS):
+
+        try:
+
+            return client.chat.completions.create(**params)
+
+        except RateLimitError:
+
+            if index == len(RATE_LIMIT_DELAYS) - 1:
+
+                raise
+
+            print(
+                f"[GROQ] Kena rate limit, menunggu {delay}s...",
+                flush=True
+            )
+
+            time.sleep(delay)
 
 
 def get_client():
@@ -79,9 +106,7 @@ def generate_response(prompt, json_mode=True):
                 "Do not include Markdown formatting."
             )
 
-        response = client.chat.completions.create(
-            **params
-        )
+        response = _create_with_retry(client, params)
 
         choice = response.choices[0]
         content = choice.message.content or ""

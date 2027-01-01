@@ -3,21 +3,18 @@ import io
 
 import pandas as pd
 import streamlit as st
-
 from api_client import (
     AURAAPIError,
     check_health,
-    get_backend_info,
-    submit_complaint,
-    verify_admin,
-    get_tickets,
+    get_approval_history,
+    get_pending_approvals,
     get_ticket_details,
     get_ticket_image,
-    get_pending_approvals,
+    get_tickets,
     review_ticket,
-    get_approval_history
+    submit_complaint,
+    verify_admin,
 )
-
 
 # ==========================================
 # 1. PAGE CONFIGURATION

@@ -1,7 +1,6 @@
 
 import json
 
-
 PRIORITY_LEVELS = {
     "LOW": 1,
     "MEDIUM": 2,

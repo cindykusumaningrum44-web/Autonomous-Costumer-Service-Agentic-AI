@@ -3,12 +3,11 @@ import json
 import re
 from pathlib import Path
 
-from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
+from langchain_huggingface import HuggingFaceEmbeddings
 
 from tools.groq_client import generate_response
 from tools.result_fallback import hasil_konservatif, lengkapi_hasil
-
 
 # ==========================================
 # 1. DATABASE CONFIGURATION

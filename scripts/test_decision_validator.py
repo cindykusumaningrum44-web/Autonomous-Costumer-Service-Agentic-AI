@@ -1,7 +1,6 @@
 
-from tools.decision_validator import validate_decision
 from orchestration.multimodal_fusion import fuse_multimodal_data
-
+from tools.decision_validator import validate_decision
 
 print("=" * 60)
 print("AURA - DECISION VALIDATOR TEST")

@@ -1,7 +1,6 @@
 
 from agents.supervisor_agent import supervisor_agent
 
-
 print("=" * 55)
 print("AURA - SUPERVISOR AGENT TEST")
 print("=" * 55)

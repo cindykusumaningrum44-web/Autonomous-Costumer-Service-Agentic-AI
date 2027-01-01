@@ -1,49 +1,23 @@
 
+import logging
 import os
 import secrets
-import logging
 import tempfile
-
 from pathlib import Path
 from typing import Literal, Optional
 
 from dotenv import load_dotenv
-from PIL import Image, UnidentifiedImageError
-
-from fastapi import (
-    FastAPI,
-    UploadFile,
-    File,
-    Form,
-    HTTPException,
-    Depends
-)
-
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.security import APIKeyHeader
-from pydantic import (
-    BaseModel,
-    Field,
-    field_validator
-)
+from PIL import Image, UnidentifiedImageError
+from pydantic import BaseModel, Field, field_validator
 
-from orchestration.graph import run_aura
 from agents.response_agent import response_agent
-
 from database.ticket_database import init_db
-
+from orchestration.graph import run_aura
 from orchestration.knowledge_base_bootstrap import ensure_knowledge_base
-
-from tools.ticket_tool import (
-    get_ticket,
-    get_all_tickets
-)
-
-from tools.approval_tool import (
-    get_pending_approvals,
-    review_ticket,
-    get_approval_history
-)
-
+from tools.approval_tool import get_approval_history, get_pending_approvals, review_ticket
+from tools.ticket_tool import get_all_tickets, get_ticket
 
 # ==========================================
 # 1. CONFIGURATION

@@ -1,14 +1,6 @@
 
-from tools.ticket_tool import (
-    create_ticket,
-    update_ticket_status
-)
-
-from tools.approval_tool import (
-    get_pending_approvals,
-    review_ticket,
-    get_approval_history
-)
+from tools.approval_tool import get_approval_history, get_pending_approvals, review_ticket
+from tools.ticket_tool import create_ticket, update_ticket_status
 
 
 def create_test_ticket():

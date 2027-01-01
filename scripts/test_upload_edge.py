@@ -1,8 +1,8 @@
 """Uji save_uploaded_image() dari streamlit_app.py terhadap kasus pinggir."""
 
 import sys
+
 sys.path.insert(0, ".")
-import types
 import importlib.util
 from pathlib import Path
 

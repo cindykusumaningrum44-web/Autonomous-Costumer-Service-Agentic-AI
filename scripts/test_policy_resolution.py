@@ -1,8 +1,7 @@
 
-from agents.supervisor_agent import supervisor_agent
 from agents.complaint_analysis_agent import complaint_analysis_agent
 from agents.policy_resolution_agent import policy_resolution_agent
-
+from agents.supervisor_agent import supervisor_agent
 
 print("=" * 60, flush=True)
 print("AURA - POLICY & RESOLUTION AGENT TEST", flush=True)
