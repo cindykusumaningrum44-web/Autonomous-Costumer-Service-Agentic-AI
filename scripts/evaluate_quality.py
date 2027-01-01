@@ -292,8 +292,8 @@ def main():
 
     db.reset_initialization_cache()
 
-    from orchestration.graph import run_aura
     from config.settings import GROQ_MODEL
+    from orchestration.graph import run_aura
 
     records = []
 
