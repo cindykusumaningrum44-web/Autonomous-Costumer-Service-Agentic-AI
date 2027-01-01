@@ -27,6 +27,20 @@ CREATE TABLE IF NOT EXISTS approval_history (
     reviewed_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS business_actions (
+       id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+       ticket_id TEXT NOT NULL REFERENCES tickets(ticket_id),
+       action_type TEXT NOT NULL,
+       action_detail TEXT,
+       action_status TEXT NOT NULL DEFAULT 'PENDING'
+           CHECK (action_status IN ('PENDING','EXECUTED','FAILED','CANCELLED')),
+       created_by TEXT,
+       executed_by TEXT,
+       execution_note TEXT,
+       created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+       executed_at TIMESTAMPTZ
+ );
+ 
 CREATE INDEX IF NOT EXISTS idx_tickets_status_created
     ON tickets (ticket_status, created_at DESC);
 

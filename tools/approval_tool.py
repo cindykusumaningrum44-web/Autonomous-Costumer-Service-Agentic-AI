@@ -95,6 +95,22 @@ def review_ticket(
             reviewed_by,
             review_notes
         ))
+        # APPROVED = izin, bukan selesai. Cuma dicatat sebagai antrean.
+        action = None
+
+        if decision == "APPROVED":
+
+            action = connection.execute("""
+                INSERT INTO business_actions
+                    (ticket_id, action_type, action_detail, action_status, created_by)
+                VALUES (%s, %s, %s, 'PENDING', %s)
+                RETURNING *
+            """, (
+                ticket_id,
+                "RECOMMENDED_ACTION",
+                ticket["resolution_recommendation"] or "",
+                reviewed_by
+            )).fetchone()
 
         connection.commit()
 
@@ -113,7 +129,13 @@ def review_ticket(
         "decision": decision,
         "reviewed_by": reviewed_by,
         "review_notes": review_notes,
-        "business_action_executed": False
+        "business_action_executed": False,
+        "business_action": dict(action) if action else None,
+        "next_step": (
+            "Kerjakan tindakan di sistem aslinya, lalu tandai lewat "
+            "execute_business_action()."
+            if action else "Tidak ada tindakan yang perlu dikerjakan."
+        )
     }
 
 

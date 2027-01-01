@@ -6,6 +6,11 @@ from database.ticket_database import (
     init_db
 )
 
+from tools.policy_gates import (
+    requires_human_authorization,
+    ticket_status_for
+)
+
 
 def create_ticket(
     complaint,
@@ -24,17 +29,13 @@ def create_ticket(
         "AURA-" + uuid.uuid4().hex[:10].upper()
     )
 
-    authorization_required = (
-        resolution_result.get(
+    # Aturan gate manusia hanya ditulis di tools/policy_gates.py
+    authorization_required = requires_human_authorization(        resolution_result.get(
             "human_authorization_required"
-        ) is not False
+        )
     )
 
-    ticket_status = (
-        "PENDING_APPROVAL"
-        if authorization_required
-        else "OPEN"
-    )
+    ticket_status = ticket_status_for(authorization_required)
 
     connection = get_connection()
 
@@ -225,6 +226,24 @@ def update_ticket_status(ticket_id, new_status):
                     raise PermissionError(
                         "Human approval is required."
                     )
+
+        # RESOLVED berarti sudah dikerjakan, bukan sekadar tombol ditekan.
+        if new_status == "RESOLVED":
+
+            executed = connection.execute("""
+                SELECT 1 AS ada
+                FROM business_actions
+                WHERE ticket_id = %s
+                  AND action_status = 'EXECUTED'
+                LIMIT 1
+            """, (ticket_id,)).fetchone()
+
+            if not executed:
+
+                raise PermissionError(
+                    "Tiket hanya boleh RESOLVED setelah ada tindakan bisnis "
+                    "berstatus EXECUTED."
+                )
 
         connection.execute("""
             UPDATE tickets

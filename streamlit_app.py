@@ -22,6 +22,24 @@ MAX_IMAGE_MB = 5
 
 ALLOWED_FORMATS = {"JPEG": ".jpg", "PNG": ".png"}
 
+# Status database diterjemahkan jadi kalimat yang bisa dimengerti operator.
+STATUS_LABELS = {
+    "PENDING_APPROVAL": "Menunggu review",
+    "OPEN": "Terbuka (tanpa persetujuan)",
+    "APPROVED": "Disetujui - belum dikerjakan",
+    "REJECTED": "Ditolak",
+    "IN_PROGRESS": "Sedang dikerjakan",
+    "RESOLVED": "Selesai dikerjakan",
+    "CLOSED": "Ditutup",
+    "ESCALATED": "Dinaikkan ke atasan"
+}
+
+
+def status_label(status):
+    """Terjemahkan kode status jadi teks yang enak dibaca."""
+
+    return STATUS_LABELS.get(status or "", status or "-")
+
 st.set_page_config(
     page_title="AURA - Customer Complaint",
     page_icon=":material/support_agent:",
@@ -124,7 +142,10 @@ def render_result(result):
 
     columns[0].metric("Tiket", final.get("ticket_id") or "-")
 
-    columns[1].metric("Status tiket", final.get("ticket_status") or "-")
+    columns[1].metric(
+        "Status tiket",
+        status_label(final.get("ticket_status"))
+    )
 
     columns[2].metric("Kategori", final.get("category") or "-")
 
@@ -495,13 +516,23 @@ with tab_tickets:
 
         status_filter = st.segmented_control(
             "Filter status",
-            options=["Semua", "PENDING_APPROVAL", "APPROVED", "REJECTED"],
-            default="Semua"
+            options=[
+                "Semua", "PENDING_APPROVAL", "APPROVED", "REJECTED",
+                "RESOLVED"
+            ],
+            default="Semua",
+            format_func=lambda value: (
+                value if value == "Semua" else status_label(value)
+            )
         )
 
         tickets = back_office["get_all_tickets"](
             status=None if status_filter == "Semua" else status_filter
         )
+
+        for item in tickets:
+
+            item["status"] = status_label(item["ticket_status"])
 
         if not tickets:
 
@@ -518,7 +549,7 @@ with tab_tickets:
                     "complaint",
                     "complaint_category",
                     "priority",
-                    "ticket_status",
+                    "status",
                     "created_at"
                 ],
                 alt="Daftar tiket pengaduan pelanggan"

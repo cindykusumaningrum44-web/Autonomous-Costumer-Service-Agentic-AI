@@ -8,6 +8,7 @@ Konfigurasi:
 - AURA_DB_SCHEMA: opsional, dipakai test supaya tidak menyentuh tabel asli
 """
 
+import time
 from pathlib import Path
 
 import psycopg
@@ -16,6 +17,14 @@ from psycopg.rows import dict_row
 from config import settings
 
 SCHEMA_FILE = Path(__file__).resolve().parent / "schema.sql"
+
+# Supabase membatasi jumlah koneksi, dan pooler-nya (Supavisor) baru melepas
+# sesi beberapa puluh detik setelah klien selesai. Saat test berjalan cepat
+# (banyak koneksi dibuka-tutup beruntun) Postgres bisa menjawab
+# "remaining connection slots are reserved...". Itu gangguan sesaat, jadi
+# dicoba ulang beberapa kali sebelum menyerah.
+CONNECTION_ATTEMPTS = 3
+CONNECTION_RETRY_DELAY_SECONDS = 2
 
 # (url, schema) yang tabelnya sudah dipastikan ada di proses ini. Dulu
 # init_db() menjalankan DDL di setiap pemanggilan (setiap get_ticket /
@@ -49,12 +58,28 @@ def get_connection(schema=None):
 
         options["options"] = "-c search_path={}".format(schema)
 
-    return psycopg.connect(
-        get_database_url(),
-        row_factory=dict_row,
-        connect_timeout=15,
-        **options,
-    )
+    last_error = None
+
+    for attempt in range(CONNECTION_ATTEMPTS):
+
+        try:
+
+            return psycopg.connect(
+                get_database_url(),
+                row_factory=dict_row,
+                connect_timeout=15,
+                **options,
+            )
+
+        except psycopg.OperationalError as error:
+
+            last_error = error
+
+            if attempt < CONNECTION_ATTEMPTS - 1:
+
+                time.sleep(CONNECTION_RETRY_DELAY_SECONDS)
+
+    raise last_error
 
 
 def init_db(force=False):
