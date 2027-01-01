@@ -1,0 +1,39 @@
+{
+  "generated_at": "2027-01-01T17:06:42+00:00",
+  "model": "openai/gpt-oss-20b",
+  "metrics": {
+    "kasus_dievaluasi": 1,
+    "kasus_error": 1,
+    "akurasi_kategori": null,
+    "jumlah_kategori_dinilai": 0,
+    "akurasi_gate_persetujuan": null,
+    "jumlah_gate_dinilai": 0,
+    "kasus_mendesak_tertangkap": null,
+    "jumlah_kasus_mendesak": 0,
+    "prioritas_mendesak_berlebihan": null,
+    "latensi_rata_rata_detik": null,
+    "latensi_p95_detik": null
+  },
+  "results": [
+    {
+      "id": "case-14",
+      "complaint": "Barang saya bermasalah.",
+      "expected": {
+        "category": null,
+        "requires_approval": null,
+        "escalation": null
+      },
+      "predicted": {
+        "category": null,
+        "requires_approval": null,
+        "escalation": null,
+        "risk_type": null,
+        "escalation_reason": null,
+        "priority": null,
+        "ticket_status": null,
+        "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m90gwpste8ja9p188z1k673y` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'requests', 'code': 'rate_limit_exceeded'}}",
+        "latency_seconds": 20.61
+      }
+    }
+  ]
+}
