@@ -19,3 +19,4 @@ database/aura_tickets.db
 
 # Catatan: database/chroma_db SENGAJA di-commit (±550 KB) supaya
 # knowledge base tidak perlu dibangun ulang saat deploy.
+.freepi/
