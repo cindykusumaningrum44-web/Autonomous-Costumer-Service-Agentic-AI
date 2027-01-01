@@ -1,11 +1,30 @@
-
+import os
 import sqlite3
 from pathlib import Path
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-DATABASE_PATH = BASE_DIR / "database" / "aura_tickets.db"
+
+def _resolve_database_path():
+
+    # Deployment (Streamlit Cloud / HF Spaces) bisa menunjuk ke volume
+    # persisten, misal AURA_DATABASE_PATH=/data/aura_tickets.db
+    configured = os.getenv("AURA_DATABASE_PATH", "").strip()
+
+    if configured:
+
+        return Path(configured).expanduser().resolve()
+
+    return BASE_DIR / "database" / "aura_tickets.db"
+
+
+DATABASE_PATH = _resolve_database_path()
+
+# Path yang tabelnya sudah dipastikan ada di proses ini. Dulu init_db()
+# menjalankan DDL di setiap pemanggilan (setiap get_ticket/get_all_tickets),
+# padahal cukup sekali per proses per lokasi database.
+_initialized_path = None
 
 
 def get_connection():
@@ -21,7 +40,14 @@ def get_connection():
     return connection
 
 
-def init_db():
+def init_db(force=False):
+    """Buat tabel dan indeks bila belum ada (idempotent, sekali per proses)."""
+
+    global _initialized_path
+
+    if not force and _initialized_path == str(DATABASE_PATH):
+
+        return
 
     DATABASE_PATH.parent.mkdir(
         parents=True,
@@ -68,16 +94,38 @@ def init_db():
             )
         """)
 
+        # Dipakai /admin/tickets (filter status + urutan terbaru) dan
+        # get_pending_approvals().
+        connection.execute("""
+            CREATE INDEX IF NOT EXISTS idx_tickets_status_created
+            ON tickets (ticket_status, created_at DESC)
+        """)
+
+        connection.execute("""
+            CREATE INDEX IF NOT EXISTS idx_approval_history_ticket
+            ON approval_history (ticket_id, id DESC)
+        """)
+
         connection.commit()
 
     finally:
 
         connection.close()
 
+    _initialized_path = str(DATABASE_PATH)
+
+
+def reset_initialization_cache():
+    """Lupakan status inisialisasi (dipakai test yang mengganti DATABASE_PATH)."""
+
+    global _initialized_path
+
+    _initialized_path = None
+
 
 if __name__ == "__main__":
 
-    init_db()
+    init_db(force=True)
 
     print("AURA database initialized successfully.")
     print("Database location:", DATABASE_PATH)

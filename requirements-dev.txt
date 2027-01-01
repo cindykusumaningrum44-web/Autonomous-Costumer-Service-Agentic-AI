@@ -1,0 +1,6 @@
+-r requirements.txt
+
+# pytest 9.x crash di Python 3.10.0 (AttributeError: 'NodeId' object has
+# no attribute '_str_cache' saat session start). Pin ke 8.x sampai Python
+# proyek ini naik versi.
+pytest>=8,<9
