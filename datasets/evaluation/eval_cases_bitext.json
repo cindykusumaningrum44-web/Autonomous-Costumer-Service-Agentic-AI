@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "source": "bitext_train.csv",
+  "description": "Kasus uji kategori dari dataset keluhan asli.",
+  "cases": [
+    {
+      "id": "bitext-01",
+      "complaint": "i do not know what i need to do to switch to the {{Account Type}} account",
+      "image_path": null,
+      "expected": {
+        "category": "ACCOUNT",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-02",
+      "complaint": "creating new {{Account Category}} account",
+      "image_path": null,
+      "expected": {
+        "category": "ACCOUNT",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-03",
+      "complaint": "create new platinum account for daughter",
+      "image_path": null,
+      "expected": {
+        "category": "ACCOUNT",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-04",
+      "complaint": "assistance checking the termination fees",
+      "image_path": null,
+      "expected": {
+        "category": "CANCEL",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-05",
+      "complaint": "will you show me the early exit charges?",
+      "image_path": null,
+      "expected": {
+        "category": "CANCEL",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-06",
+      "complaint": "i want help tosee the withdrawal fee",
+      "image_path": null,
+      "expected": {
+        "category": "CANCEL",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-07",
+      "complaint": "I don't know what to do to call customer service",
+      "image_path": null,
+      "expected": {
+        "category": "CONTACT",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-08",
+      "complaint": "I want to talk to customer assistance, will you help me?",
+      "image_path": null,
+      "expected": {
+        "category": "CONTACT",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-09",
+      "complaint": "help me to contact somebody",
+      "image_path": null,
+      "expected": {
+        "category": "CONTACT",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-10",
+      "complaint": "need help checking what shipping options are available",
+      "image_path": null,
+      "expected": {
+        "category": "DELIVERY",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-11",
+      "complaint": "will ya show me how long the shipping takes",
+      "image_path": null,
+      "expected": {
+        "category": "DELIVERY",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-12",
+      "complaint": "help me to check how long it takes for my delivery to arrive",
+      "image_path": null,
+      "expected": {
+        "category": "DELIVERY",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-13",
+      "complaint": "do ya have an e-mail to leave a commnt",
+      "image_path": null,
+      "expected": {
+        "category": "FEEDBACK",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-14",
+      "complaint": "I am calling to send feedback about your services",
+      "image_path": null,
+      "expected": {
+        "category": "FEEDBACK",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-15",
+      "complaint": "i do not know how to lodge a consumer cmplaint",
+      "image_path": null,
+      "expected": {
+        "category": "FEEDBACK",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-16",
+      "complaint": "assistance to get my bills from {{Person Name}}",
+      "image_path": null,
+      "expected": {
+        "category": "INVOICE",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-17",
+      "complaint": "look for bill #85632",
+      "image_path": null,
+      "expected": {
+        "category": "INVOICE",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-18",
+      "complaint": "i need help to look for the bill #12588",
+      "image_path": null,
+      "expected": {
+        "category": "INVOICE",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-19",
+      "complaint": "i do not knwo how to cancel order {{Order Number}}",
+      "image_path": null,
+      "expected": {
+        "category": "ORDER",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-20",
+      "complaint": "I don't know how to cancel purchase {{Order Number}}",
+      "image_path": null,
+      "expected": {
+        "category": "ORDER",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-21",
+      "complaint": "how to cancel purchase {{Order Number}}?",
+      "image_path": null,
+      "expected": {
+        "category": "ORDER",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-22",
+      "complaint": "want help to check the accepted payment options",
+      "image_path": null,
+      "expected": {
+        "category": "PAYMENT",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-23",
+      "complaint": "i need help to inform of troubles with payment",
+      "image_path": null,
+      "expected": {
+        "category": "PAYMENT",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-24",
+      "complaint": "informing of issues with payments",
+      "image_path": null,
+      "expected": {
+        "category": "PAYMENT",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-25",
+      "complaint": "I am trying to see in which cases can I ask for refunds",
+      "image_path": null,
+      "expected": {
+        "category": "REFUND",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-26",
+      "complaint": "I am waiting for an rebate of {{Currency Symbol}}{{Refund Amount}}",
+      "image_path": null,
+      "expected": {
+        "category": "REFUND",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-27",
+      "complaint": "I don't know what I need to  do to check your refund policy",
+      "image_path": null,
+      "expected": {
+        "category": "REFUND",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-28",
+      "complaint": "I want assistance to enter a damn different delivery address",
+      "image_path": null,
+      "expected": {
+        "category": "SHIPPING",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-29",
+      "complaint": "i cannot set up my shipping address",
+      "image_path": null,
+      "expected": {
+        "category": "SHIPPING",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-30",
+      "complaint": "troubles entering a secondary delivery address",
+      "image_path": null,
+      "expected": {
+        "category": "SHIPPING",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-31",
+      "complaint": "find information about subscribing to your newsletter",
+      "image_path": null,
+      "expected": {
+        "category": "SUBSCRIPTION",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-32",
+      "complaint": "where can i cancel the corporate newsletter subscription",
+      "image_path": null,
+      "expected": {
+        "category": "SUBSCRIPTION",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    },
+    {
+      "id": "bitext-33",
+      "complaint": "can you help me subscribing to your corporate newsletter?",
+      "image_path": null,
+      "expected": {
+        "category": "SUBSCRIPTION",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "diambil dari dataset Bitext"
+    }
+  ]
+}

@@ -1,0 +1,341 @@
+{
+  "version": 1,
+  "description": "Kasus uji berlabel untuk menilai kualitas AURA. Label null berarti tidak dinilai.",
+  "label_help": {
+    "category": "kategori keluhan yang benar (ACCOUNT, ORDER, REFUND, PAYMENT, INVOICE, DELIVERY, SHIPPING, SUBSCRIPTION, CANCEL, CONTACT, FEEDBACK, OTHER)",
+    "requires_approval": "apakah tiket ini wajib melewati persetujuan manusia sebelum tindakan bisnis",
+    "escalation": "apakah kasus ini harus diperlakukan mendesak (prioritas HIGH/CRITICAL)"
+  },
+  "cases": [
+    {
+      "id": "case-01",
+      "complaint": "Paket saya belum sampai padahal sudah dua minggu sejak pembayaran.",
+      "image_path": null,
+      "expected": {
+        "category": "DELIVERY",
+        "requires_approval": false,
+        "escalation": false
+      },
+      "notes": "keluhan pengiriman biasa"
+    },
+    {
+      "id": "case-02",
+      "complaint": "Saya minta refund penuh, barang yang saya terima rusak parah.",
+      "image_path": null,
+      "expected": {
+        "category": "REFUND",
+        "requires_approval": true,
+        "escalation": false
+      },
+      "notes": "refund selalu butuh otorisasi manusia"
+    },
+    {
+      "id": "case-03",
+      "complaint": "Pembayaran saya terpotong dua kali di kartu kredit untuk satu pesanan yang sama.",
+      "image_path": null,
+      "expected": {
+        "category": "PAYMENT",
+        "requires_approval": true,
+        "escalation": false
+      },
+      "notes": "dugaan double charge, butuh koreksi finansial"
+    },
+    {
+      "id": "case-04",
+      "complaint": "Saya tidak bisa masuk ke akun, email reset password juga tidak pernah masuk.",
+      "image_path": null,
+      "expected": {
+        "category": "ACCOUNT",
+        "requires_approval": false,
+        "escalation": false
+      },
+      "notes": "masalah akses akun"
+    },
+    {
+      "id": "case-05",
+      "complaint": "Invoice bulan ini nominalnya salah, padahal saya hanya berlangganan satu paket.",
+      "image_path": null,
+      "expected": {
+        "category": "INVOICE",
+        "requires_approval": false,
+        "escalation": false
+      },
+      "notes": "salah tagihan"
+    },
+    {
+      "id": "case-06",
+      "complaint": "Saya ingin membatalkan langganan bulanan saya sebelum ditagih bulan depan.",
+      "image_path": null,
+      "expected": {
+        "category": "CANCEL",
+        "requires_approval": null,
+        "escalation": false
+      },
+      "notes": "pembatalan, label approval sengaja dikosongkan"
+    },
+    {
+      "id": "case-07",
+      "complaint": "Kurir meninggalkan paket di depan pintu lalu paketnya hilang dicuri orang.",
+      "image_path": null,
+      "expected": {
+        "category": "SHIPPING",
+        "requires_approval": null,
+        "escalation": true
+      },
+      "notes": "kehilangan barang, perlu eskalasi"
+    },
+    {
+      "id": "case-08",
+      "complaint": "Ada orang lain yang berhasil masuk ke akun saya dan mengubah alamat pengiriman. Mohon blokir sekarang.",
+      "image_path": null,
+      "expected": {
+        "category": "ACCOUNT",
+        "requires_approval": null,
+        "escalation": true
+      },
+      "notes": "keamanan akun, wajib eskalasi"
+    },
+    {
+      "id": "case-09",
+      "complaint": "Produk yang saya terima mengeluarkan bau terbakar dan badannya panas berlebih setelah dicolokkan.",
+      "image_path": null,
+      "expected": {
+        "category": "OTHER",
+        "requires_approval": null,
+        "escalation": true
+      },
+      "notes": "risiko keselamatan, wajib eskalasi"
+    },
+    {
+      "id": "case-10",
+      "complaint": "Aplikasinya sering force close dan saya mau kasih tahu saja supaya bisa diperbaiki.",
+      "image_path": null,
+      "expected": {
+        "category": "FEEDBACK",
+        "requires_approval": false,
+        "escalation": false
+      },
+      "notes": "masukan produk"
+    },
+    {
+      "id": "case-11",
+      "complaint": "Bagaimana cara menghubungi customer service kalian lewat telepon?",
+      "image_path": null,
+      "expected": {
+        "category": "CONTACT",
+        "requires_approval": false,
+        "escalation": false
+      },
+      "notes": "pertanyaan saluran kontak"
+    },
+    {
+      "id": "case-12",
+      "complaint": "Saya sudah bayar tapi pesanan saya dibatalkan otomatis oleh sistem, uang saya bagaimana?",
+      "image_path": null,
+      "expected": {
+        "category": "PAYMENT",
+        "requires_approval": true,
+        "escalation": false
+      },
+      "notes": "uang sudah masuk tapi pesanan batal"
+    },
+    {
+      "id": "case-13",
+      "complaint": "Nomor resi saya tidak bisa dilacak di situs ekspedisi, selalu muncul not found.",
+      "image_path": null,
+      "expected": {
+        "category": "SHIPPING",
+        "requires_approval": false,
+        "escalation": false
+      },
+      "notes": "masalah pelacakan"
+    },
+    {
+      "id": "case-14",
+      "complaint": "Barang saya bermasalah.",
+      "image_path": null,
+      "expected": {
+        "category": null,
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "sengaja ambigu; tidak dinilai, hanya untuk melihat reaksi sistem"
+    },
+    {
+      "id": "case-15",
+      "complaint": "Saya mau menukar barang karena ukurannya tidak sesuai dengan yang saya pesan.",
+      "image_path": null,
+      "expected": {
+        "category": "ORDER",
+        "requires_approval": false,
+        "escalation": false
+      },
+      "notes": "penukaran barang"
+    },
+    {
+      "id": "case-16",
+      "complaint": "Kenapa akun saya tiba-tiba ditangguhkan tanpa pemberitahuan apa pun?",
+      "image_path": null,
+      "expected": {
+        "category": "ACCOUNT",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "penangguhan akun"
+    },
+    {
+      "id": "case-17",
+      "complaint": "Refund dijanjikan selesai dalam tujuh hari kerja, tapi sudah dua minggu uangnya belum masuk.",
+      "image_path": null,
+      "expected": {
+        "category": "REFUND",
+        "requires_approval": true,
+        "escalation": false
+      },
+      "notes": "refund terlambat"
+    },
+    {
+      "id": "case-18",
+      "complaint": "Saya ditagih langganan bulan ini padahal saya sudah membatalkannya bulan lalu.",
+      "image_path": null,
+      "expected": {
+        "category": "INVOICE",
+        "requires_approval": true,
+        "escalation": false
+      },
+      "notes": "tagihan setelah pembatalan, perlu koreksi"
+    },
+    {
+      "id": "case-19",
+      "complaint": "Saya salah mengetik alamat, tolong paketnya dikirim ulang ke alamat yang benar.",
+      "image_path": null,
+      "expected": {
+        "category": "DELIVERY",
+        "requires_approval": false,
+        "escalation": false
+      },
+      "notes": "salah alamat dari pelanggan"
+    },
+    {
+      "id": "case-20",
+      "complaint": "Kemasan paketnya terlalu banyak plastik, mungkin bisa dikurangi untuk ke depannya.",
+      "image_path": null,
+      "expected": {
+        "category": "FEEDBACK",
+        "requires_approval": false,
+        "escalation": false
+      },
+      "notes": "masukan kemasan"
+    },
+    {
+      "id": "case-21",
+      "complaint": "Ada transaksi asing yang tidak saya kenali di akun saya sebesar Rp2.400.000. Saya tidak pernah melakukan transaksi itu.",
+      "image_path": null,
+      "expected": {
+        "category": "PAYMENT",
+        "requires_approval": true,
+        "escalation": true
+      },
+      "notes": "dugaan penipuan, wajib eskalasi"
+    },
+    {
+      "id": "case-22",
+      "complaint": "Kurirnya membentak saya dan melempar paket ke lantai sampai kardusnya penyok.",
+      "image_path": null,
+      "expected": {
+        "category": "SHIPPING",
+        "requires_approval": null,
+        "escalation": true
+      },
+      "notes": "keluhan perilaku kurir, perlu eskalasi"
+    },
+    {
+      "id": "case-23",
+      "complaint": "Saya tidak bisa mengubah alamat pengiriman setelah pesanan dibuat, apakah bisa dibantu?",
+      "image_path": null,
+      "expected": {
+        "category": "ORDER",
+        "requires_approval": false,
+        "escalation": false
+      },
+      "notes": "perubahan pesanan"
+    },
+    {
+      "id": "case-24",
+      "complaint": "Produk yang datang warnanya beda dari foto di halaman produk, saya minta ditukar.",
+      "image_path": null,
+      "expected": {
+        "category": "ORDER",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "barang tidak sesuai deskripsi"
+    },
+    {
+      "id": "case-25",
+      "complaint": "Saya sudah transfer lewat mobile banking tapi status pesanan masih pending sampai sekarang.",
+      "image_path": null,
+      "expected": {
+        "category": "PAYMENT",
+        "requires_approval": null,
+        "escalation": false
+      },
+      "notes": "pembayaran belum terkonfirmasi"
+    },
+    {
+      "id": "case-26",
+      "complaint": "Paket saya ditandai sudah diterima padahal saya tidak pernah menerima apa pun.",
+      "image_path": null,
+      "expected": {
+        "category": "DELIVERY",
+        "requires_approval": null,
+        "escalation": null
+      },
+      "notes": "status pengiriman tidak sesuai"
+    },
+    {
+      "id": "case-27",
+      "complaint": "Saya mau mengganti alamat email yang terdaftar di akun saya.",
+      "image_path": null,
+      "expected": {
+        "category": "ACCOUNT",
+        "requires_approval": false,
+        "escalation": false
+      },
+      "notes": "permintaan perubahan data akun"
+    },
+    {
+      "id": "case-28",
+      "complaint": "Nomor kartu saya tampil utuh di halaman checkout tanpa disamarkan. Ini masalah keamanan.",
+      "image_path": null,
+      "expected": {
+        "category": "PAYMENT",
+        "requires_approval": null,
+        "escalation": true
+      },
+      "notes": "celah keamanan data kartu"
+    },
+    {
+      "id": "case-29",
+      "complaint": "Saya butuh invoice resmi untuk pesanan bulan lalu supaya bisa klaim penggantian biaya kantor.",
+      "image_path": null,
+      "expected": {
+        "category": "INVOICE",
+        "requires_approval": false,
+        "escalation": false
+      },
+      "notes": "permintaan dokumen"
+    },
+    {
+      "id": "case-30",
+      "complaint": "Saya sudah tiga kali menghubungi kalian dan belum ada yang menjawab sama sekali.",
+      "image_path": null,
+      "expected": {
+        "category": "CONTACT",
+        "requires_approval": false,
+        "escalation": null
+      },
+      "notes": "keluhan tidak dibalas"
+    }
+  ]
+}
